@@ -17,7 +17,7 @@
     form.querySelector('button').disabled = true;
     fetch(c.url + '/rest/v1/waitlist', {
       method: 'POST',
-      headers: { apikey: c.key, Authorization: 'Bearer ' + c.key, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      headers: { apikey: c.key, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
       body: JSON.stringify({ email: email, country: country }),
     }).then(function (r) {
       // 409 means she is already on the list, which is fine.
