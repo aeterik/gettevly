@@ -1,5 +1,5 @@
 // Supabase project for Tevly (London).
 window.TEVLY = {
   url: 'https://illwmajwawvefezfhacc.supabase.co',
-  key: 'PASTE_PUBLISHABLE_KEY_HERE',
+  key: 'sb_publishable_KrAtuS6LB7zRYpbe3WppGw_mg3icNUX',
 };
