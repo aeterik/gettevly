@@ -9,3 +9,21 @@
     X-Frame-Options = "DENY"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
+
+# The helper's page: gettevly.com/t/<code> for a task, /l/<code> for a market list.
+[[redirects]]
+  from = "/t/*"
+  to = "/h.html"
+  status = 200
+
+[[redirects]]
+  from = "/l/*"
+  to = "/h.html"
+  status = 200
+
+[[headers]]
+  for = "/h.html"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Referrer-Policy = "no-referrer"
+    Cache-Control = "no-store"
