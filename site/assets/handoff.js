@@ -77,11 +77,12 @@
 
     if (!list && !s.accepted_at) {
       html += '<button class="btn dark" id="yes">I\'ll do it</button><button class="btn soft" id="no">I can\'t this time</button>' +
-        '<p class="small center">You can add a note when you tick it off.</p>';
+        '<p class="small center">You can add a note or a photo when you tick it off.</p>';
     } else {
       html += '<label class="small" for="note">A note for ' + esc(name) + ' (if you like)</label>' +
         '<textarea class="note" id="note" maxlength="500" placeholder="' + (list ? 'For example: tomatoes were dear today, so I got half' : 'For example: got them at the mall, will drop them tonight') + '">' + esc(s.note || '') + '</textarea>' +
         '<button class="btn soft" id="send">Send the note</button>' +
+        '<label class="btn soft photo" id="photoBtn">' + photoLabel(s) + '<input type="file" accept="image/*" id="photo" hidden></label>' +
         '<button class="btn dark" id="fin" style="margin-top:10px">' + (list ? 'I\'ve finished' : 'All done') + '</button>';
       if (list) html += '<p class="small center">Only this list is shared. The link stops working when it\'s done, or after 14 days.</p>';
     }
@@ -98,12 +99,55 @@
     var no = document.getElementById('no'); if (no) no.onclick = function () { act('decline', {}); };
     var send = document.getElementById('send');
     if (send) send.onclick = function () { act('note', { text: document.getElementById('note').value }, true, 'Sent to ' + name + '.'); };
+    var photo = document.getElementById('photo');
+    if (photo) photo.onchange = function () { if (photo.files && photo.files[0]) addPhoto(photo.files[0], name); };
     var fin = document.getElementById('fin');
     if (fin) fin.onclick = function () {
       var note = document.getElementById('note');
       var p = note && note.value.trim() && note.value !== (s.note || '') ? act('note', { text: note.value }, true) : Promise.resolve();
       p.then(function () { act('finish', {}); });
     };
+  }
+
+  function photoLabel(s) {
+    var n = (s.photos || []).length;
+    return n ? (n === 1 ? '1 photo added. Add another' : n + ' photos added. Add another') : 'Add a photo';
+  }
+  // Photos are made smaller on the helper's phone first, so they send quickly on any network.
+  function shrink(file) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      img.onload = function () {
+        var max = 1600, w = img.width, h = img.height, k = Math.min(1, max / Math.max(w, h));
+        var cv = document.createElement('canvas');
+        cv.width = Math.round(w * k); cv.height = Math.round(h * k);
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        cv.toBlob(function (b) { b ? resolve(b) : reject(new Error('no picture')); }, 'image/jpeg', 0.82);
+        URL.revokeObjectURL(img.src);
+      };
+      img.onerror = reject;
+      img.src = URL.createObjectURL(file);
+    });
+  }
+  function addPhoto(file, name) {
+    var btn = document.getElementById('photoBtn');
+    var e = document.getElementById('err');
+    if ((data.state.photos || []).length >= 5) { e.hidden = false; e.textContent = 'That is the most photos for one link.'; return; }
+    btn.firstChild.textContent = 'Sending the photo…';
+    shrink(file)
+      .then(function (blob) {
+        return fetch(c.url + '/functions/v1/handoff-photo', { method: 'POST', headers: { 'Content-Type': 'image/jpeg', 'x-handoff': token }, body: blob });
+      })
+      .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+      .then(function (r) {
+        data.state.photos = (data.state.photos || []).concat([r.path]);
+        btn.firstChild.textContent = photoLabel(data.state);
+        e.hidden = false; e.style.color = '#0F6B4C'; e.textContent = 'Photo sent to ' + name + '.';
+      })
+      .catch(function () {
+        btn.firstChild.textContent = photoLabel(data.state);
+        e.hidden = false; e.style.color = ''; e.textContent = 'The photo did not go through. Check your signal and try again.';
+      });
   }
 
   function act(action, args, quiet, ok) {

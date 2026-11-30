@@ -30,3 +30,4 @@ body.hand { background: var(--paper); }
 .brand-foot { text-align: center; margin-top: 22px; }
 .brand-name { font-family: Fredoka, sans-serif; font-weight: 600; font-size: 22px; color: var(--pink); }
 .err { color: #A3164B; font-size: 14px; margin-top: 10px; }
+.btn.photo { text-align: center; }
