@@ -27,3 +27,10 @@
     X-Robots-Tag = "noindex, nofollow"
     Referrer-Policy = "no-referrer"
     Cache-Control = "no-store"
+
+# The Call Tevly listening test (review only, needs a passcode): not indexed.
+[[headers]]
+  for = "/voice-test/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store"

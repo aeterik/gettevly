@@ -2,4 +2,5 @@ User-agent: *
 Allow: /
 Disallow: /t/
 Disallow: /l/
+Disallow: /voice-test/
 Sitemap: https://gettevly.com/sitemap.xml

@@ -1,0 +1,246 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tevly: Call Tevly listening test</title><meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/favicon.png"><link rel="stylesheet" href="/assets/site.css">
+<style>
+main{max-width:720px;margin:0 auto;padding:10px 20px 70px}
+h1{font-size:36px;margin:20px 0 4px} h2{font-size:22px;margin:30px 0 8px}
+.lead{color:var(--muted);margin:0 0 6px}
+.box{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px;margin-top:14px}
+label.t{display:block;font-weight:700;font-size:14px;margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:15px;font-weight:600;padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+input[type=password],textarea{font:inherit;font-size:16px;width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+textarea{min-height:70px;resize:vertical}
+.go{font:inherit;font-weight:700;font-size:17px;padding:14px 22px;border-radius:16px;border:0;background:var(--pink);color:#fff;cursor:pointer;width:100%;margin-top:14px}
+.go.end{background:var(--ink)}
+.go:disabled{opacity:.5;cursor:default}
+.status{margin-top:12px;font-weight:600}
+.status.bad{color:#A3164B}
+.cap{margin-top:12px;max-height:260px;overflow:auto;font-size:15px}
+.cap p{margin:6px 0}.cap .me{color:var(--muted)}.cap .tv b{color:var(--pink)}
+.rate{display:none}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0;flex-wrap:wrap}
+.row span{font-size:15px}
+.res{font-size:14.5px;border-top:1px solid var(--line);padding:10px 0}
+.res:first-child{border-top:0}
+.small{font-size:13.5px;color:var(--muted)}
+.lines li{margin:4px 0}
+</style></head><body>
+<div class="wrap"><div class="nav"><a href="/" style="text-decoration:none"><div class="brand" style="color:#1B1535"><span class="dot"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></span>Tevly</div></a><span class="small">Review only</span></div></div>
+<main>
+<h1>Call Tevly: listening test</h1>
+<p class="lead">For Uche only. Call each voice for a minute or two, then rate it. Calls end by themselves after 4 minutes. Nothing you say is kept.</p>
+
+<div class="box">
+  <label class="t" for="code">Test passcode</label>
+  <input type="password" id="code" autocomplete="off" placeholder="The passcode you set in Supabase">
+</div>
+
+<div class="box">
+  <label class="t">Service</label>
+  <div class="chips" id="svc">
+    <button class="chip on" data-v="elevenlabs">ElevenLabs</button>
+    <button class="chip" data-v="gemini">Google Gemini Live</button>
+  </div>
+  <label class="t" style="margin-top:16px">Voice</label>
+  <div class="chips" id="voice">
+    <button class="chip on" data-v="ng-mother">Nigerian mother</button>
+    <button class="chip" data-v="ng-sister">Nigerian big sister</button>
+    <button class="chip" data-v="uk">British</button>
+    <button class="chip" data-v="us">American</button>
+  </div>
+  <button class="go" id="go">Start the call</button>
+  <p class="status" id="status">Allow the microphone when your browser asks. Use earphones if you can.</p>
+  <div class="cap" id="cap"></div>
+</div>
+
+<div class="box rate" id="rate">
+  <label class="t" id="rateTitle">How was it?</label>
+  <div class="row"><span>Sounds like her country</span><div class="chips" data-q="accent"></div></div>
+  <div class="row"><span>Natural to talk to</span><div class="chips" data-q="natural"></div></div>
+  <div class="row"><span>Quick to answer</span><div class="chips" data-q="speed"></div></div>
+  <div class="row"><span>Would women trust her?</span><div class="chips" data-q="trust"></div></div>
+  <textarea id="note" placeholder="Anything else? (optional)"></textarea>
+  <button class="go end" id="save">Save this rating</button>
+</div>
+
+<h2>Your ratings</h2>
+<div class="box"><div id="results"><p class="small">None yet.</p></div>
+  <button class="go end" id="share" disabled>Share the ratings with Claude</button></div>
+
+<h2>The yardstick: Azure's Ezinne</h2>
+<div class="box">
+  <p style="margin-top:0">Ezinne is Microsoft's ready-made Nigerian English voice. Listen to her read the same lines, free. It may ask you to sign in with a Microsoft account.</p>
+  <ol class="lines">
+    <li>Open <a href="https://speech.microsoft.com/portal/voicegallery" target="_blank" rel="noopener">Microsoft's voice gallery</a>, and search for <b>Ezinne</b>.</li>
+    <li>Paste these lines and press play:
+      <p class="small" style="font-size:15px;color:var(--ink)">"Hello my dear, it's Tevly. How is your day going? I heard three things: buy diesel before Sunday, pay the school fees on Friday, and call Mama about Saturday. Shall I add them to your plan?"</p></li>
+    <li>Rate her with the same four questions in your note to me.</li>
+  </ol>
+</div>
+<p class="small">Gemini can't use a real Nigerian voice: it is asked to sound Nigerian in words. ElevenLabs uses the voices you chose in its library.</p>
+</main>
+
+<script type="module">
+const FN = 'https://illwmajwawvefezfhacc.supabase.co/functions/v1/voice-test';
+const NAMES = { elevenlabs: 'ElevenLabs', gemini: 'Gemini Live', 'ng-mother': 'Nigerian mother', 'ng-sister': 'Nigerian big sister', uk: 'British', us: 'American' };
+const $ = (id) => document.getElementById(id);
+let service = 'elevenlabs', voice = 'ng-mother', live = null, started = 0, timer = null, lastCall = null;
+const results = [];
+try { results.push(...JSON.parse(localStorage.getItem('tevly.voicetest') || '[]')); } catch {}
+
+function pick(groupId, setter) {
+  $(groupId).querySelectorAll('.chip').forEach((b) => b.addEventListener('click', () => {
+    if (live) return;
+    $(groupId).querySelectorAll('.chip').forEach((x) => x.classList.toggle('on', x === b));
+    setter(b.dataset.v);
+  }));
+}
+pick('svc', (v) => (service = v));
+pick('voice', (v) => (voice = v));
+
+const status = (t, bad = false) => { $('status').textContent = t; $('status').className = 'status' + (bad ? ' bad' : ''); };
+const say = (who, text) => {
+  if (!text) return;
+  const cap = $('cap');
+  const last = cap.lastElementChild;
+  if (last && last.dataset.who === who && last.dataset.open === '1') { last.querySelector('span').textContent += text; }
+  else { const p = document.createElement('p'); p.dataset.who = who; p.dataset.open = '1'; p.className = who === 'me' ? 'me' : 'tv'; p.innerHTML = `<b>${who === 'me' ? 'You' : 'Tevly'}:</b> <span></span>`; p.querySelector('span').textContent = text; cap.appendChild(p); }
+  cap.scrollTop = cap.scrollHeight;
+};
+const closeLine = () => { const l = $('cap').lastElementChild; if (l) l.dataset.open = '0'; };
+
+async function pass() {
+  const r = await fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: $('code').value.trim(), service, voice }) });
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401) throw new Error('That passcode is not right.');
+  if (d.error === 'voice missing') throw new Error(`Add a voice named "${d.need}" to My voices in ElevenLabs first.`);
+  if (!r.ok || d.error) throw new Error(`The test server said: ${d.error || r.status}${d.detail ? ' (' + d.detail + ')' : ''}`);
+  return d;
+}
+
+// ElevenLabs: Claude Haiku 5.5 is the brain, the voice is the one Uche chose.
+async function startEleven(d) {
+  const { Conversation } = await import('https://cdn.jsdelivr.net/npm/@elevenlabs/client/+esm');
+  const conv = await Conversation.startSession({
+    conversationToken: d.token,
+    connectionType: 'webrtc',
+    onMessage: (m) => { const who = (m.source || m.role) === 'user' ? 'me' : 'tv'; closeLine(); say(who, m.message); closeLine(); },
+    onModeChange: (m) => status(m.mode === 'speaking' ? 'Tevly is talking…' : 'Listening…'),
+    onError: (e) => status('Something went wrong: ' + (e?.message || e), true),
+    onDisconnect: () => finish(),
+  });
+  return { end: () => conv.endSession() };
+}
+
+// Gemini Live: audio in at 16 kHz, out at 24 kHz.
+async function startGemini(d) {
+  const { GoogleGenAI, Modality } = await import('https://cdn.jsdelivr.net/npm/@google/genai/+esm');
+  const ai = new GoogleGenAI({ apiKey: d.token });
+  const outCtx = new AudioContext({ sampleRate: 24000 }); await outCtx.resume().catch(() => {});
+  let nextAt = 0; const playing = new Set();
+  const play = (b64) => {
+    const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+    const pcm = new Int16Array(bytes.buffer, 0, bytes.byteLength >> 1);
+    const buf = outCtx.createBuffer(1, pcm.length, 24000); const ch = buf.getChannelData(0);
+    for (let i = 0; i < pcm.length; i++) ch[i] = pcm[i] / 32768;
+    const src = outCtx.createBufferSource(); src.buffer = buf; src.connect(outCtx.destination);
+    nextAt = Math.max(nextAt, outCtx.currentTime + 0.05); src.start(nextAt); nextAt += buf.duration;
+    playing.add(src); src.onended = () => playing.delete(src);
+  };
+  const stopAll = () => { playing.forEach((s) => { try { s.stop(); } catch {} }); playing.clear(); nextAt = 0; };
+
+  const session = await ai.live.connect({
+    model: d.model,
+    config: { responseModalities: [Modality.AUDIO] },
+    callbacks: {
+      onopen: () => status('Connected. Listening…'),
+      onmessage: (m) => {
+        const sc = m.serverContent; if (!sc) return;
+        if (sc.interrupted) { stopAll(); closeLine(); }
+        (sc.modelTurn?.parts || []).forEach((p) => { if (p.inlineData?.data) { play(p.inlineData.data); status('Tevly is talking…'); } });
+        if (sc.inputTranscription?.text) say('me', sc.inputTranscription.text);
+        if (sc.outputTranscription?.text) say('tv', sc.outputTranscription.text);
+        if (sc.turnComplete) { closeLine(); status('Listening…'); }
+      },
+      onerror: (e) => status('Something went wrong: ' + (e?.message || 'connection error'), true),
+      onclose: () => finish(),
+    },
+  });
+  // Microphone: 16 kHz, 16-bit PCM, sent about every 100 ms.
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } });
+  const inCtx = new AudioContext({ sampleRate: 16000 });
+  const code = `class P extends AudioWorkletProcessor{constructor(){super();this.b=[]}process(i){const c=i[0][0];if(c){this.b.push(...c);if(this.b.length>=1600){this.port.postMessage(new Float32Array(this.b));this.b=[]}}return true}}registerProcessor('p',P)`;
+  await inCtx.audioWorklet.addModule(URL.createObjectURL(new Blob([code], { type: 'application/javascript' })));
+  const node = new AudioWorkletNode(inCtx, 'p');
+  node.port.onmessage = (e) => {
+    const f = e.data, i16 = new Int16Array(f.length);
+    for (let k = 0; k < f.length; k++) i16[k] = Math.max(-1, Math.min(1, f[k])) * 32767;
+    let s = ''; const u8 = new Uint8Array(i16.buffer); for (let k = 0; k < u8.length; k++) s += String.fromCharCode(u8[k]);
+    try { session.sendRealtimeInput({ audio: { data: btoa(s), mimeType: 'audio/pcm;rate=16000' } }); } catch {}
+  };
+  inCtx.createMediaStreamSource(stream).connect(node);
+  // Tevly speaks first, like a call.
+  session.sendClientContent({ turns: [{ role: 'user', parts: [{ text: `(The call has just connected. Greet her warmly, starting with: "${d.hello}")` }] }], turnComplete: true });
+  return { end: () => { try { session.close(); } catch {} stream.getTracks().forEach((t) => t.stop()); inCtx.close(); outCtx.close(); } };
+}
+
+$('go').addEventListener('click', async () => {
+  if (live) { live.end(); return; }
+  if (!$('code').value.trim()) { status('Type the passcode first.', true); return; }
+  $('go').disabled = true; $('cap').innerHTML = ''; $('rate').style.display = 'none';
+  try {
+    status('Asking for the microphone…');
+    await navigator.mediaDevices.getUserMedia({ audio: true }).then((s) => s.getTracks().forEach((t) => t.stop()));
+    status('Connecting…');
+    const d = await pass();
+    live = service === 'elevenlabs' ? await startEleven(d) : await startGemini(d);
+    lastCall = { service, voice, voiceName: d.voiceName };
+    started = Date.now();
+    $('go').textContent = 'End the call'; $('go').classList.add('end'); $('go').disabled = false;
+    timer = setTimeout(() => live && live.end(), 240000);
+  } catch (e) {
+    status(e.message || String(e), true); $('go').disabled = false; live = null;
+  }
+});
+
+function finish() {
+  if (!live && !started) return;
+  clearTimeout(timer);
+  const secs = started ? Math.round((Date.now() - started) / 1000) : 0;
+  live = null; started = 0;
+  $('go').textContent = 'Start the call'; $('go').classList.remove('end'); $('go').disabled = false;
+  status(`Call ended after ${Math.floor(secs / 60)} min ${secs % 60} s. Please rate it below.`);
+  if (lastCall) { lastCall.secs = secs; $('rateTitle').textContent = `How was ${NAMES[lastCall.service]}, ${NAMES[lastCall.voice]}?`; resetRate(); $('rate').style.display = 'block'; }
+}
+
+const answers = {};
+function resetRate() {
+  document.querySelectorAll('#rate .chips').forEach((g) => {
+    const q = g.dataset.q; answers[q] = null;
+    g.innerHTML = (q === 'trust' ? ['Yes', 'Not sure', 'No'] : ['1', '2', '3', '4', '5']).map((x) => `<button class="chip">${x}</button>`).join('');
+    g.querySelectorAll('.chip').forEach((b) => b.addEventListener('click', () => { g.querySelectorAll('.chip').forEach((x) => x.classList.toggle('on', x === b)); answers[q] = b.textContent; }));
+  });
+  $('note').value = '';
+}
+$('save').addEventListener('click', () => {
+  results.push({ ...lastCall, ...answers, note: $('note').value.trim(), at: new Date().toISOString() });
+  try { localStorage.setItem('tevly.voicetest', JSON.stringify(results)); } catch {}
+  $('rate').style.display = 'none'; draw();
+});
+function line(r) {
+  return `${NAMES[r.service]}, ${NAMES[r.voice]}${r.voiceName ? ' (' + r.voiceName + ')' : ''}: accent ${r.accent ?? '-'}/5, natural ${r.natural ?? '-'}/5, quick ${r.speed ?? '-'}/5, trust ${r.trust ?? '-'}, ${r.secs ?? 0} s${r.note ? '. ' + r.note : ''}`;
+}
+function draw() {
+  $('results').innerHTML = results.length ? '' : '<p class="small">None yet.</p>';
+  results.forEach((r) => { const d = document.createElement('div'); d.className = 'res'; d.textContent = line(r); $('results').appendChild(d); });
+  $('share').disabled = !results.length;
+}
+$('share').addEventListener('click', async () => {
+  const text = 'Tevly voice test\n\n' + results.map(line).join('\n');
+  try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); status('Copied. Paste it into the chat with Claude.'); } } catch {}
+});
+draw();
+</script>
+</body></html>
