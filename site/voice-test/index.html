@@ -137,7 +137,8 @@ async function startEleven(d) {
 // Gemini Live: audio in at 16 kHz, out at 24 kHz.
 async function startGemini(d) {
   const { GoogleGenAI, Modality } = await import('https://cdn.jsdelivr.net/npm/@google/genai/+esm');
-  const ai = new GoogleGenAI({ apiKey: d.token });
+  // Build 038 fix 2: try the standard API version first, then the newer one, and show Google's reason.
+  const ai = new GoogleGenAI({ apiKey: d.token, httpOptions: { apiVersion: d.apiVersion || 'v1beta' } });
   const outCtx = new AudioContext({ sampleRate: 24000 }); await outCtx.resume().catch(() => {});
   let nextAt = 0; const playing = new Set();
   const play = (b64) => {
@@ -165,7 +166,7 @@ async function startGemini(d) {
         if (sc.turnComplete) { closeLine(); status('Listening…'); }
       },
       onerror: (e) => status('Something went wrong: ' + (e?.message || 'connection error'), true),
-      onclose: () => finish(),
+      onclose: (e) => { if (e && e.code && e.code !== 1000) status(`Google closed the call (${e.code}${e.reason ? ': ' + e.reason : ''})`, true); finish(); },
     },
   });
   // Microphone: 16 kHz, 16-bit PCM, sent about every 100 ms.
@@ -195,7 +196,16 @@ $('go').addEventListener('click', async () => {
     await navigator.mediaDevices.getUserMedia({ audio: true }).then((s) => s.getTracks().forEach((t) => t.stop()));
     status('Connecting…');
     const d = await pass();
-    live = service === 'elevenlabs' ? await startEleven(d) : await startGemini(d);
+    if (service === 'elevenlabs') live = await startEleven(d);
+    else {
+      try { live = await startGemini(d); }
+      catch (e1) {
+        status('Trying again another way…');
+        const d2 = await pass();
+        try { live = await startGemini({ ...d2, apiVersion: 'v1alpha' }); }
+        catch (e2) { throw new Error(`Gemini would not connect. First try: ${e1.message || e1}. Second try: ${e2.message || e2}`); }
+      }
+    }
     lastCall = { service, voice, voiceName: d.voiceName };
     started = Date.now();
     $('go').textContent = 'End the call'; $('go').classList.add('end'); $('go').disabled = false;
