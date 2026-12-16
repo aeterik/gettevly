@@ -20,3 +20,7 @@
 .heroA{min-height:0;padding-top:470px}.heroA .pic-wide{display:none}.heroA .pic-tall{display:block;width:100%;bottom:auto;height:600px}
 .heroA .fade{bottom:auto;height:600px;background:linear-gradient(180deg,rgba(27,23,69,0) 62%,#1B1745 100%)}
 .heroA .top{position:absolute;top:0;left:0;right:0}.heroA .txt{padding:0 0 44px}}
+/* 067b: a phone with a phone's shape (shorter screen, camera dot) */
+.how .phone{position:relative;width:300px;border-width:9px;border-radius:44px}
+.how .phone::before{content:'';position:absolute;top:10px;left:50%;width:11px;height:11px;margin-left:-5.5px;border-radius:50%;background:#0d0b1f;z-index:2}
+.how .phone img{height:auto}
