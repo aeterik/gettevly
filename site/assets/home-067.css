@@ -24,3 +24,4 @@
 .how .phone{position:relative;width:300px;border-width:9px;border-radius:44px}
 .how .phone::before{content:'';position:absolute;top:10px;left:50%;width:11px;height:11px;margin-left:-5.5px;border-radius:50%;background:#0d0b1f;z-index:2}
 .how .phone img{height:auto}
+.heroA .soon{display:inline-flex;align-items:center;gap:10px;margin-top:30px;padding:14px 22px;border-radius:16px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#fff;font-weight:700;font-size:17px}
