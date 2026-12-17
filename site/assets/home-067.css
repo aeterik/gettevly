@@ -25,3 +25,9 @@
 .how .phone::before{content:'';position:absolute;top:10px;left:50%;width:11px;height:11px;margin-left:-5.5px;border-radius:50%;background:#0d0b1f;z-index:2}
 .how .phone img{height:auto}
 .heroA .soon{display:inline-flex;align-items:center;gap:10px;margin-top:30px;padding:14px 22px;border-radius:16px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#fff;font-weight:700;font-size:17px}
+/* Talk it over: one wide Premium card under the four features */
+.talk{margin-top:18px;display:flex;gap:20px;align-items:center;background:var(--indigo);color:#fff;border-radius:24px;padding:28px 30px}
+.talk .ic{flex:none;width:56px;height:56px;border-radius:16px;background:rgba(255,255,255,.14);display:grid;place-items:center;font-size:26px}
+.talk h3{font-size:24px;margin:6px 0 4px;color:#fff}.talk p{margin:0;color:#E3E6FB;max-width:60ch}
+.talk .tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:rgba(255,255,255,.16);border-radius:99px;padding:4px 10px}
+@media (max-width:820px){.talk{flex-direction:column;align-items:flex-start}}
